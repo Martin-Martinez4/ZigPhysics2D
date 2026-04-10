@@ -9,21 +9,10 @@ const c = @cImport({
 const windowWidth: u32 = 1280;
 const windowHeight: u32 = 720;
 
-var points: [3]Circle = .{
-    .{ .shape = .{
-        .pos = .{ 400, 100 },
-        .prev_pos = .{ 400, 100 },
-    } },
-    .{ .shape = .{
-        .pos = .{ 600, 100 },
-        .prev_pos = .{ 600, 100 },
-        .mass = 4,
-    } },
-    .{ .shape = .{
-        .pos = .{ 800, 100 },
-        .prev_pos = .{ 800, 100 },
-        .mass = 2.5,
-    } },
+var points: [3]Base = .{
+    Base.initCircle(.{ 600, 100 }, 10.0, 5),
+    Base.initCircle(.{ 600, 100 }, 10.0, 5),
+    Base.initCircle(.{ 600, 100 }, 10.0, 5),
 };
 const DistanceContraint = struct {};
 
@@ -57,7 +46,7 @@ pub fn main() !void {
 
         while (accumulator >= fixed_dt) {
             for (&points) |*p| {
-                update(&p.shape, fixed_dt);
+                update(p, fixed_dt);
             }
             accumulator -= fixed_dt;
         }
@@ -67,9 +56,9 @@ pub fn main() !void {
 
         for (points) |p| {
             c.DrawCircle(
-                @intFromFloat(p.shape.pos[0]),
-                @intFromFloat(p.shape.pos[1]),
-                p.radius,
+                @intFromFloat(p.pos[0]),
+                @intFromFloat(p.pos[1]),
+                p.kind.circle.radius,
                 c.RED,
             );
         }

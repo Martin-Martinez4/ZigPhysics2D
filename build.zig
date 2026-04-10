@@ -90,6 +90,12 @@ pub fn build(b: *std.Build) void {
 
     exe.root_module.addImport("shapes", circle_module);
 
+    const raylib_module = b.createModule(.{
+        .root_source_file = b.path("src/cRaylib/cRaylib.zig"),
+    });
+
+    exe.root_module.addImport("cRaylib", raylib_module);
+
     // ------------ Raylib -----------------
     // Added through lib and header files because currently building
     // raylib with zig requires zig 0.16 which is not stable

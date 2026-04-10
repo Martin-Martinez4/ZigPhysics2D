@@ -1,6 +1,7 @@
-const shape = @import("shape.zig");
-
 pub const Circle = struct {
-    shape: shape.Shape,
     radius: f32 = 20,
+
+    pub fn init(radius: f32) Circle {
+        return .{ .radius = radius };
+    }
 };
