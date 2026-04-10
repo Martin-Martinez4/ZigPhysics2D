@@ -84,6 +84,9 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
+    // ------------ Raylib -----------------
+    // Added through lib and header files because currently building
+    // raylib with zig requires zig 0.16 which is not stable
     exe.addLibraryPath(b.path("raylib/lib"));
     exe.addIncludePath(b.path("raylib/include"));
 
