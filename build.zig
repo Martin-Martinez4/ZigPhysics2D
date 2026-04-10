@@ -84,6 +84,12 @@ pub fn build(b: *std.Build) void {
         }),
     });
 
+    const circle_module = b.createModule(.{
+        .root_source_file = b.path("src/shapes/shapes.zig"),
+    });
+
+    exe.root_module.addImport("shapes", circle_module);
+
     // ------------ Raylib -----------------
     // Added through lib and header files because currently building
     // raylib with zig requires zig 0.16 which is not stable
