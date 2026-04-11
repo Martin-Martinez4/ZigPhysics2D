@@ -2,17 +2,25 @@ const std = @import("std");
 const Base = @import("shapes").Base;
 const Circle = @import("shapes").Circle;
 const zig_raylib = @import("zig_raylib");
-const c = @cImport({
-    @cInclude("raylib.h");
-});
+
+const c = @import("cRaylib").c;
 
 const windowWidth: u32 = 1280;
 const windowHeight: u32 = 720;
 
-var points: [3]Base = .{
-    Base.initCircle(.{ 600, 100 }, 10.0, 5),
-    Base.initCircle(.{ 600, 100 }, 10.0, 5),
-    Base.initCircle(.{ 600, 100 }, 10.0, 5),
+const myColor: c.Color = .{ .r = 100, .g = 100, .b = 255, .a = 255 };
+var shapes: [7]Base = .{
+    Base.initCircle(.{ 600, 100 }, 10.0, myColor, 15),
+    Base.initCircle(.{ 800, 150 }, 20.0, myColor, 25),
+    Base.initCircle(.{ 400, 100 }, 15.0, myColor, 35),
+
+    Base.initRectangle(.{ 0, 0 }, std.math.inf(f32), .{ .r = 255, .g = 200, .b = 255, .a = 255 }, 1280, 20),
+
+    Base.initRectangle(.{ 1260, 0 }, std.math.inf(f32), .{ .r = 255, .g = 200, .b = 255, .a = 255 }, 20, 720),
+
+    Base.initRectangle(.{ 0, 700 }, std.math.inf(f32), .{ .r = 255, .g = 200, .b = 255, .a = 255 }, 1280, 20),
+
+    Base.initRectangle(.{ 0, 0 }, std.math.inf(f32), .{ .r = 255, .g = 200, .b = 255, .a = 255 }, 20, 720),
 };
 const DistanceContraint = struct {};
 
@@ -45,8 +53,10 @@ pub fn main() !void {
         accumulator += frame_dt;
 
         while (accumulator >= fixed_dt) {
-            for (&points) |*p| {
-                update(p, fixed_dt);
+            for (&shapes) |*s| {
+                if (std.math.isFinite(s.mass) and !std.math.isNan(s.mass)) {
+                    update(s, fixed_dt);
+                }
             }
             accumulator -= fixed_dt;
         }
@@ -54,13 +64,8 @@ pub fn main() !void {
         c.BeginDrawing();
         defer c.EndDrawing();
 
-        for (points) |p| {
-            c.DrawCircle(
-                @intFromFloat(p.pos[0]),
-                @intFromFloat(p.pos[1]),
-                p.kind.circle.radius,
-                c.RED,
-            );
+        for (shapes) |s| {
+            s.draw();
         }
 
         c.ClearBackground(c.SKYBLUE);
