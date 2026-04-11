@@ -27,7 +27,8 @@ var shapes: [8]Base = .{
     Base.initRectangle(.{ 0, 0 }, std.math.inf(f32), wallColor, 20, 720),
 };
 
-var mousePointer: Base = Base.initRectangle(.{ 600, 100 }, 10.0, myColor, 30, 30);
+// var mousePointer: Base = Base.initRectangle(.{ 600, 100 }, 10.0, myColor, 30, 30);
+var mousePointer: Base = Base.initCircle(.{ 600, 100 }, 10.0, myColor, 10);
 
 const DistanceContraint = struct {};
 
@@ -74,7 +75,7 @@ pub fn main() !void {
         }
 
         for (&shapes) |*s| {
-            if (collision.isColliding(mousePointer, s.*)) {
+            if (collision.isColliding(mousePointer, s.*) != null) {
                 s.color = collideColor;
             } else {
                 s.color = myColor;

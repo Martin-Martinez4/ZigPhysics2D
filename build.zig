@@ -107,6 +107,24 @@ pub fn build(b: *std.Build) void {
     collision_module.addImport("shapes", shapes_module);
     exe.root_module.addImport("collision", collision_module);
 
+    // ------ Constraints ------------
+    const contraints_module = b.createModule(.{
+        .root_source_file = b.path("src/constraints/constraints.zig"),
+    });
+    contraints_module.addImport("shapes", shapes_module);
+    exe.root_module.addImport("constraints", contraints_module);
+
+    // ------ World ------------
+    const world_module = b.createModule(.{
+        .root_source_file = b.path("src/world/world.zig"),
+    });
+
+    world_module.addImport("shapes", shapes_module);
+    world_module.addImport("contraints", contraints_module);
+    world_module.addImport("collision", collision_module);
+
+    exe.root_module.addImport("world", world_module);
+
     // ------------ Raylib Library -----------------
     // Added through lib and header files because currently building
     // raylib with zig requires zig 0.16 which is not stable
