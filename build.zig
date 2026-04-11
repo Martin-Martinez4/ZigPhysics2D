@@ -100,6 +100,13 @@ pub fn build(b: *std.Build) void {
     shapes_module.addImport("cRaylib", raylib_module);
     exe.root_module.addImport("shapes", shapes_module);
 
+    // ------ Collision ------------
+    const collision_module = b.createModule(.{
+        .root_source_file = b.path("src/collision/collision.zig"),
+    });
+    collision_module.addImport("shapes", shapes_module);
+    exe.root_module.addImport("collision", collision_module);
+
     // ------------ Raylib Library -----------------
     // Added through lib and header files because currently building
     // raylib with zig requires zig 0.16 which is not stable

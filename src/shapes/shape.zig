@@ -3,7 +3,7 @@ const Rectangle = @import("rectangle.zig").Rectangle;
 const c = @import("cRaylib").c;
 
 // struct with union type inside
-pub const Shape = struct {
+pub const Base = struct {
     pos: @Vector(2, f32) = .{ 0.1, 0.1 },
     prev_pos: @Vector(2, f32) = .{ 0, 0.0 },
     mass: f32 = 10,
@@ -16,7 +16,7 @@ pub const Shape = struct {
         rectangle: Rectangle,
     };
 
-    pub fn initCircle(pos: @Vector(2, f32), mass: f32, color: c.struct_Color, radius: f32) Shape {
+    pub fn initCircle(pos: @Vector(2, f32), mass: f32, color: c.struct_Color, radius: f32) Base {
         return .{
             .pos = pos,
             .prev_pos = pos,
@@ -26,7 +26,7 @@ pub const Shape = struct {
         };
     }
 
-    pub fn initRectangle(pos: @Vector(2, f32), mass: f32, color: c.struct_Color, width: f32, height: f32) Shape {
+    pub fn initRectangle(pos: @Vector(2, f32), mass: f32, color: c.struct_Color, width: f32, height: f32) Base {
         return .{
             .pos = pos,
             .prev_pos = pos,
@@ -36,7 +36,7 @@ pub const Shape = struct {
         };
     }
 
-    pub fn draw(shape: Shape) void {
+    pub fn draw(shape: Base) void {
         switch (shape.kind) {
             .circle => |circle| {
                 c.DrawCircle(
