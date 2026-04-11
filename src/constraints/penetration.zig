@@ -1,0 +1,26 @@
+const std = @import("std");
+const Base = @import("shapes").Base;
+const collision = @import("collision");
+
+pub const PenetrationConstraint = struct {
+    pub fn resolve(_: PenetrationConstraint, s1: *Base, s2: *Base) void {
+        const col = collision.isColliding(s1.*, s2.*) orelse return;
+
+        const w1 = if (std.math.isFinite(s1.mass) and s1.mass > 0) 1.0 / s1.mass else 0.0;
+        const w2 = if (std.math.isFinite(s2.mass) and s2.mass > 0) 1.0 / s2.mass else 0.0;
+
+        const wSum = w1 + w2;
+        if (wSum == 0) return;
+
+        const slop: f32 = 0.01;
+        const penetration = col.penetration - slop;
+        if (penetration <= 0) return;
+
+        const correction = col.normal * @as(@Vector(2, f32), @splat(penetration));
+
+        const percent: f32 = 0.8;
+
+        s1.pos += correction * @as(@Vector(2, f32), @splat((w1 / wSum) * percent));
+        s2.pos -= correction * @as(@Vector(2, f32), @splat((w2 / wSum) * percent));
+    }
+};

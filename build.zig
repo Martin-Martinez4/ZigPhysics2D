@@ -112,6 +112,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/constraints/constraints.zig"),
     });
     contraints_module.addImport("shapes", shapes_module);
+    contraints_module.addImport("collision", collision_module);
     exe.root_module.addImport("constraints", contraints_module);
 
     // ------ World ------------
@@ -119,8 +120,9 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/world/world.zig"),
     });
 
+    world_module.addImport("cRaylib", raylib_module);
     world_module.addImport("shapes", shapes_module);
-    world_module.addImport("contraints", contraints_module);
+    world_module.addImport("constraints", contraints_module);
     world_module.addImport("collision", collision_module);
 
     exe.root_module.addImport("world", world_module);
