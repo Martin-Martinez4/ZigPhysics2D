@@ -36,19 +36,28 @@ pub fn main() !void {
 
     const fixed_dt: f32 = 1.0 / 60.0;
     var accumulator: f32 = 0;
+
+    var play: bool = false;
+
     c.InitWindow(windowWidth, windowHeight, "Raylib Window");
     while (!c.WindowShouldClose()) {
-        const mouse = c.GetMousePosition();
+        if (c.IsKeyPressed(c.KEY_P)) {
+            play = true;
+        }
 
-        const frame_dt = c.GetFrameTime();
-        accumulator += frame_dt;
+        if (play) {
+            const mouse = c.GetMousePosition();
+            const frame_dt = c.GetFrameTime();
 
-        mousePointer.pos = .{ mouse.x, mouse.y };
-        mousePointer.prev_pos = mousePointer.pos;
+            accumulator += frame_dt;
 
-        while (accumulator >= fixed_dt) {
-            world.update(fixed_dt);
-            accumulator -= fixed_dt;
+            mousePointer.pos = .{ mouse.x, mouse.y };
+            mousePointer.prev_pos = mousePointer.pos;
+
+            while (accumulator >= fixed_dt) {
+                world.update(fixed_dt);
+                accumulator -= fixed_dt;
+            }
         }
 
         c.BeginDrawing();

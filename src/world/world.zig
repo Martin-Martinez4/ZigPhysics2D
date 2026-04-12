@@ -47,13 +47,13 @@ pub const World = struct {
 
     pub fn setup(self: *World, allocator: std.mem.Allocator) !void {
         try self.bodies.append(allocator, Base.initCircle(
-            .{ 20, 20 },
+            .{ 200, 200 },
             10.0,
             myColor,
             15,
         ));
         try self.bodies.append(allocator, Base.initCircle(
-            .{ 800, 150 },
+            .{ 220, 220 },
             20.0,
             myColor,
             25,
@@ -112,6 +112,12 @@ pub const World = struct {
 
         // add constraints
         const count = self.bodies.items.len - 4;
+
+        try self.constraints.append(allocator, .{
+            .s1 = 0,
+            .s2 = 1,
+            .kind = .{ .distance = .{ .restingLength = 45, .slack = 0.05 } },
+        });
 
         for (0..count) |i| {
             for (i + 1..count) |j| {
