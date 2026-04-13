@@ -13,8 +13,18 @@ pub fn isColliding(s1: s.Base, s2: s.Base) ?CollisionData {
         },
 
         .rectangle => |r1| switch (s2.kind) {
-            .circle => |c2| rectangleCircleIsColliding(s1, r1, s2, c2),
             .rectangle => |r2| rectangleRectangleIsColliding(s1, r1, s2, r2),
+            .circle => |c2| block: {
+                const col = rectangleCircleIsColliding(s1, r1, s2, c2);
+                if (col != null) {
+                    break :block CollisionData{
+                        .normal = col.?.normal * @as(@Vector(2, f32), @splat(-1.0)),
+                        .penetration = col.?.penetration,
+                    };
+                } else {
+                    break :block null;
+                }
+            },
         },
     };
 }
