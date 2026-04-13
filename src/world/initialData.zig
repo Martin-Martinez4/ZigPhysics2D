@@ -62,6 +62,12 @@ pub const initialShapes = [11]ShapeData{
     },
 
     .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
         .pos = .{ 400, 500 },
         .mass = 10.0,
         .color = colors.seaGreen,
@@ -72,12 +78,6 @@ pub const initialShapes = [11]ShapeData{
         .mass = 10.0,
         .color = colors.deepLilac,
         .kind = .{ .circle = .{ .radius = 20.0 } },
-    },
-    .{
-        .pos = .{ 220, 220 },
-        .mass = 20.0,
-        .color = colors.royalGold,
-        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
     },
     .{
         .pos = .{ 400, 100 },

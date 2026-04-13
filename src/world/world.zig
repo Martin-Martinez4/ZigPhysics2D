@@ -8,36 +8,42 @@ const Constraint = @import("constraints").Constraint;
 
 const initData = @import("initialData.zig");
 
-pub fn applyGravity(s: *Base, dt: f32) void {
-    const velocity = s.pos - s.prev_pos;
-
-    s.prev_pos = s.pos;
-
-    const acceleration = @Vector(2, f32){
-        gravity[0],
-        gravity[1],
-    };
-
-    const dt2 = dt * dt;
-
-    const accel_dt2 = acceleration * @as(@Vector(2, f32), @splat(dt2));
-
-    s.pos = s.pos + velocity + accel_dt2;
+pub fn applyGravity(b: *Base, dt: f32) void {
+    _ = dt;
+    b.acc += gravity;
 }
 
-const gravity = @Vector(2, f32){ 0.0, 9800 };
+pub fn updateVelocity(b: *Base) void {
+    const v = b.pos - b.prev_pos;
+    const newPrev = b.pos - v * @as(@Vector(2, f32), @splat(0.98)); // damping
+    b.prev_pos = newPrev;
+}
+
+pub fn integrate(b: *Base, dt: f32) void {
+    const dt2 = dt * dt;
+
+    const temp = b.pos;
+
+    b.pos += (b.pos - b.prev_pos) // velocity term
+        + b.acc * @as(@Vector(2, f32), @splat(dt2)); // acceleration term
+
+    b.prev_pos = temp;
+    b.acc = .{ 0, 0 };
+}
+const gravity = @Vector(2, f32){ 0.0, 2000.0 };
 const gravity_scale = 1;
 
 pub const World = struct {
     bodies: std.ArrayList(Base),
     constraints: std.ArrayList(Constraint),
-    // positionDeltas: std.ArrayList(@Vector(2, f32)),
+    positionDeltas: std.ArrayList(@Vector(2, f32)),
     mouseIndex: usize,
 
     pub fn init(allocator: std.mem.Allocator) !World {
         return .{
             .bodies = try std.ArrayList(Base).initCapacity(allocator, 0),
             .constraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
+            .positionDeltas = try std.ArrayList(@Vector(2, f32)).initCapacity(allocator, 0),
             .mouseIndex = 0,
         };
     }
@@ -71,6 +77,13 @@ pub const World = struct {
             }
         }
 
+        for (self.bodies.items) |_| {
+            try self.positionDeltas.append(
+                allocator,
+                .{ 0.0, 0.0 },
+            );
+        }
+
         // add constraints
         const count = self.bodies.items.len - 4;
 
@@ -99,13 +112,39 @@ pub const World = struct {
         const substeps = 4;
         const sub_dt = dt / @as(f32, substeps);
 
-        for (self.bodies.items) |*b| {
-            if (math.isInf(b.mass)) continue;
-            applyGravity(b, sub_dt);
-        }
         for (0..substeps) |_| {
+
+            // 1. clear accumulators
+            for (self.positionDeltas.items) |*d| {
+                d.* = .{ 0, 0 };
+            }
+
+            // 2. gravity / forces
+            for (self.bodies.items) |*b| {
+                if (std.math.isInf(b.mass)) continue;
+                applyGravity(b, sub_dt);
+            }
+
+            // 3. integrate motion (Verlet)
+            for (self.bodies.items) |*b| {
+                if (std.math.isInf(b.mass)) continue;
+                integrate(b, sub_dt);
+            }
+
+            // 4. solve constraints (Jacobi)
             for (self.constraints.items) |*cst| {
-                cst.resolve(self.bodies.items);
+                cst.resolve(self.bodies.items, self.positionDeltas.items);
+            }
+
+            // 5. apply corrections
+            for (self.bodies.items, 0..) |*b, i| {
+                b.pos += self.positionDeltas.items[i];
+            }
+
+            // 6. velocity reconstruction (FEEL FIX)
+            for (self.bodies.items) |*b| {
+                if (std.math.isInf(b.mass)) continue;
+                updateVelocity(b);
             }
         }
     }

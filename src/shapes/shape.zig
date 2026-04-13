@@ -6,6 +6,7 @@ const c = @import("cRaylib").c;
 pub const Base = struct {
     pos: @Vector(2, f32) = .{ 0.1, 0.1 },
     prev_pos: @Vector(2, f32) = .{ 0, 0.0 },
+    acc: @Vector(2, f32) = .{ 0, 0.0 },
     mass: f32 = 10,
     color: c.Color = c.RED,
 
@@ -20,6 +21,7 @@ pub const Base = struct {
         return .{
             .pos = pos,
             .prev_pos = pos,
+            .acc = .{ 0, 0 },
             .mass = mass,
             .color = color,
             .kind = .{ .circle = Circle.init(radius) },
@@ -30,6 +32,7 @@ pub const Base = struct {
         return .{
             .pos = pos,
             .prev_pos = pos,
+            .acc = .{ 0, 0 },
             .mass = mass,
             .color = color,
             .kind = .{ .rectangle = Rectangle.init(width, height) },

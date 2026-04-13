@@ -93,57 +93,72 @@ fn rectangleCircleIsColliding(
     s2: s.Base,
     c2: s.Circle,
 ) ?CollisionData {
-    const rx = s1.pos[0];
-    const ry = s1.pos[1];
+    const rect = s1.pos;
+    const circle = s2.pos;
 
-    const cx = s2.pos[0];
-    const cy = s2.pos[1];
-
-    const half = @Vector(2, f32){ r1.width * 0.5, r1.height * 0.5 };
-    const center = @Vector(2, f32){ rx + half[0], ry + half[1] };
-
-    // ALWAYS rectangle → circle vector (canonical direction)
-    // const diff = s2.pos - center;
-
-    const closest = @Vector(2, f32){
-        @max(rx, @min(cx, rx + r1.width)),
-        @max(ry, @min(cy, ry + r1.height)),
+    const min = rect;
+    const max = @Vector(2, f32){
+        rect[0] + r1.width,
+        rect[1] + r1.height,
     };
 
-    const closestDiff = s2.pos - closest;
+    // ---- STEP 1: check if circle center is inside rectangle
+    const inside =
+        circle[0] >= min[0] and circle[0] <= max[0] and
+        circle[1] >= min[1] and circle[1] <= max[1];
 
-    const dist2 = closestDiff[0] * closestDiff[0] + closestDiff[1] * closestDiff[1];
+    var normal: @Vector(2, f32) = .{ 0, 0 };
+    var penetration: f32 = 0;
 
-    const radius = c2.radius;
+    if (inside) {
 
-    if (dist2 > radius * radius) return null;
+        // INSIDE CASE: compute shortest escape direction
 
-    const dist = @sqrt(dist2);
+        const left = circle[0] - min[0];
+        const right = max[0] - circle[0];
+        const top = circle[1] - min[1];
+        const bottom = max[1] - circle[1];
 
-    var normal: @Vector(2, f32) = undefined;
+        const min_dist = @min(@min(left, right), @min(top, bottom));
 
-    if (dist > 0.000001) {
-        normal = closestDiff / @as(@Vector(2, f32), @splat(dist));
-    } else {
-        // fallback: use rectangle center direction ONLY
-        const dir = s2.pos - center;
-        const len2 = dir[0] * dir[0] + dir[1] * dir[1];
-
-        if (len2 > 0.000001) {
-            const len = @sqrt(len2);
-            normal = dir / @as(@Vector(2, f32), @splat(len));
+        if (min_dist == left) {
+            normal = .{ -1, 0 };
+            penetration = c2.radius + left;
+        } else if (min_dist == right) {
+            normal = .{ 1, 0 };
+            penetration = c2.radius + right;
+        } else if (min_dist == top) {
+            normal = .{ 0, -1 };
+            penetration = c2.radius + top;
         } else {
             normal = .{ 0, 1 };
+            penetration = c2.radius + bottom;
         }
+
+        return .{
+            .normal = normal,
+            .penetration = penetration,
+        };
     }
 
-    const penetration = c2.radius - dist;
-    const slop: f32 = 0.01;
+    // ---- OUTSIDE CASE existing closest-point used
 
-    if (penetration <= slop) return null;
+    const closest = @Vector(2, f32){
+        @max(min[0], @min(circle[0], max[0])),
+        @max(min[1], @min(circle[1], max[1])),
+    };
+
+    const diff = circle - closest;
+
+    const dist2 = diff[0] * diff[0] + diff[1] * diff[1];
+    const r2 = c2.radius * c2.radius;
+
+    if (dist2 > r2) return null;
+
+    const dist = @sqrt(@max(dist2, 1e-8));
 
     return .{
-        .normal = normal,
-        .penetration = penetration - slop,
+        .normal = diff / @as(@Vector(2, f32), @splat(dist)),
+        .penetration = c2.radius - dist,
     };
 }
