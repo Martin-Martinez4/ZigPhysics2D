@@ -19,26 +19,38 @@ pub fn isColliding(s1: s.Base, s2: s.Base) ?CollisionData {
     };
 }
 
-fn circleCircleIsColliding(s1: s.Base, c1: s.Circle, s2: s.Base, c2: s.Circle) ?CollisionData {
-    const diff: @Vector(2, f32) = s2.pos - s1.pos;
+fn circleCircleIsColliding(
+    s1: s.Base,
+    c1: s.Circle,
+    s2: s.Base,
+    c2: s.Circle,
+) ?CollisionData {
+    const diff: @Vector(2, f32) = s1.pos - s2.pos;
+
     const dist2 = diff[0] * diff[0] + diff[1] * diff[1];
     const radius = c1.radius + c2.radius;
 
-    if (dist2 > radius * radius) {
-        return null;
-    }
+    if (dist2 > radius * radius) return null;
 
     const dist = @sqrt(dist2);
 
-    // fallback
+    const slop: f32 = 0.01;
+
+    const penetration = radius - dist - slop;
+    if (penetration <= 0) return null;
+
     var normal: @Vector(2, f32) = .{ 1, 0 };
-    if (dist > 0.0001) {
+
+    if (dist > 0.000001) {
         normal = diff / @as(@Vector(2, f32), @splat(dist));
+    } else {
+        // stable fallback direction (important!)
+        normal = .{ 0, 1 };
     }
 
     return .{
         .normal = normal,
-        .penetration = radius - dist,
+        .penetration = penetration,
     };
 }
 
@@ -81,58 +93,57 @@ fn rectangleCircleIsColliding(
     s2: s.Base,
     c2: s.Circle,
 ) ?CollisionData {
+    const rx = s1.pos[0];
+    const ry = s1.pos[1];
+
     const cx = s2.pos[0];
     const cy = s2.pos[1];
 
-    const left = s1.pos[0];
-    const right = s1.pos[0] + r1.width;
-    const top = s1.pos[1];
-    const bottom = s1.pos[1] + r1.height;
+    const half = @Vector(2, f32){ r1.width * 0.5, r1.height * 0.5 };
+    const center = @Vector(2, f32){ rx + half[0], ry + half[1] };
 
-    // closest point on rectangle
-    const closestX = @max(left, @min(right, cx));
-    const closestY = @max(top, @min(bottom, cy));
+    // ALWAYS rectangle → circle vector (canonical direction)
+    // const diff = s2.pos - center;
 
-    const diff = s2.pos - @Vector(2, f32){ closestX, closestY };
-    const dist2 = diff[0] * diff[0] + diff[1] * diff[1];
+    const closest = @Vector(2, f32){
+        @max(rx, @min(cx, rx + r1.width)),
+        @max(ry, @min(cy, ry + r1.height)),
+    };
+
+    const closestDiff = s2.pos - closest;
+
+    const dist2 = closestDiff[0] * closestDiff[0] + closestDiff[1] * closestDiff[1];
 
     const radius = c2.radius;
 
-    if (dist2 > radius * radius) {
-        return null;
-    }
+    if (dist2 > radius * radius) return null;
 
     const dist = @sqrt(dist2);
 
-    var normal: @Vector(2, f32) = .{ 0, 1 };
-    if (s2.pos[1] < s1.pos[1]) normal = .{ 0, -1 };
+    var normal: @Vector(2, f32) = undefined;
 
-    if (dist > 0.0001) {
-        normal = diff / @as(@Vector(2, f32), @splat(dist));
+    if (dist > 0.000001) {
+        normal = closestDiff / @as(@Vector(2, f32), @splat(dist));
     } else {
-        // choose smallest penetration axis
-        const dx_left = cx - left;
-        const dx_right = right - cx;
-        const dy_top = cy - top;
-        const dy_bottom = bottom - cy;
+        // fallback: use rectangle center direction ONLY
+        const dir = s2.pos - center;
+        const len2 = dir[0] * dir[0] + dir[1] * dir[1];
 
-        const minX = if (dx_left < dx_right) dx_left else -dx_right;
-        const minY = if (dy_top < dy_bottom) dy_top else -dy_bottom;
-
-        if (@abs(minX) < @abs(minY)) {
-            normal = .{ if (minX > 0) -1 else 1, 0 };
+        if (len2 > 0.000001) {
+            const len = @sqrt(len2);
+            normal = dir / @as(@Vector(2, f32), @splat(len));
         } else {
-            normal = .{ 0, if (minY > 0) -1 else 1 };
+            normal = .{ 0, 1 };
         }
     }
 
-    const slop = 0.01;
-    const penetration = radius - dist;
+    const penetration = c2.radius - dist;
+    const slop: f32 = 0.01;
 
     if (penetration <= slop) return null;
 
     return .{
         .normal = normal,
-        .penetration = penetration,
+        .penetration = penetration - slop,
     };
 }

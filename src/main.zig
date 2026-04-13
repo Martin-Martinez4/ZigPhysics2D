@@ -14,9 +14,6 @@ const collideColor: c.Color = .{ .r = 100, .g = 255, .b = 255, .a = 255 };
 const myColor: c.Color = .{ .r = 100, .g = 100, .b = 255, .a = 255 };
 const wallColor: c.Color = .{ .r = 200, .g = 200, .b = 225, .a = 255 };
 
-// var mousePointer: Base = Base.initRectangle(.{ 600, 100 }, 10.0, myColor, 30, 30);
-var mousePointer: Base = Base.initCircle(.{ 600, 100 }, 10.0, myColor, 10);
-
 pub fn main() !void {
     var gpa = std.heap.GeneralPurposeAllocator(.{}){};
     defer _ = gpa.deinit();
@@ -27,6 +24,7 @@ pub fn main() !void {
         std.debug.print("World init failed: {}\n", .{err});
         return;
     };
+
     defer world.deinit(allocator);
 
     world.setup(allocator) catch |err| {
@@ -47,15 +45,14 @@ pub fn main() !void {
 
         if (play) {
             const mouse = c.GetMousePosition();
+            const mouseVec: @Vector(2, f32) = .{ mouse.x, mouse.y };
             const frame_dt = c.GetFrameTime();
 
             accumulator += frame_dt;
 
-            mousePointer.pos = .{ mouse.x, mouse.y };
-            mousePointer.prev_pos = mousePointer.pos;
-
             while (accumulator >= fixed_dt) {
                 world.update(fixed_dt);
+                world.updateMouse(mouseVec);
                 accumulator -= fixed_dt;
             }
         }
@@ -64,7 +61,7 @@ pub fn main() !void {
         defer c.EndDrawing();
 
         world.draw();
-        mousePointer.draw();
+        world.drawMouse();
 
         c.ClearBackground(c.SKYBLUE);
     }

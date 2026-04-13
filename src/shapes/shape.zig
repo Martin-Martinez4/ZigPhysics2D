@@ -7,7 +7,7 @@ pub const Base = struct {
     pos: @Vector(2, f32) = .{ 0.1, 0.1 },
     prev_pos: @Vector(2, f32) = .{ 0, 0.0 },
     mass: f32 = 10,
-    color: c.struct_Color = c.RED,
+    color: c.Color = c.RED,
 
     kind: Kind,
 
@@ -16,7 +16,7 @@ pub const Base = struct {
         rectangle: Rectangle,
     };
 
-    pub fn initCircle(pos: @Vector(2, f32), mass: f32, color: c.struct_Color, radius: f32) Base {
+    pub fn initCircle(pos: @Vector(2, f32), mass: f32, color: c.Color, radius: f32) Base {
         return .{
             .pos = pos,
             .prev_pos = pos,
@@ -26,7 +26,7 @@ pub const Base = struct {
         };
     }
 
-    pub fn initRectangle(pos: @Vector(2, f32), mass: f32, color: c.struct_Color, width: f32, height: f32) Base {
+    pub fn initRectangle(pos: @Vector(2, f32), mass: f32, color: c.Color, width: f32, height: f32) Base {
         return .{
             .pos = pos,
             .prev_pos = pos,
