@@ -141,7 +141,7 @@ pub const World = struct {
                 b.pos += self.positionDeltas.items[i];
             }
 
-            // 6. velocity reconstruction (FEEL FIX)
+            // 6. velocity reconstruction
             for (self.bodies.items) |*b| {
                 if (std.math.isInf(b.mass)) continue;
                 updateVelocity(b);

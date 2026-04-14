@@ -3,6 +3,9 @@ const Base = @import("shapes").Base;
 const collision = @import("collision");
 const Correction = @import("correction.zig").Correction;
 
+var prng = std.Random.DefaultPrng.init(12345);
+const rand = prng.random();
+
 pub const PenetrationConstraint = struct {
     pub fn resolve(_: PenetrationConstraint, s1: *Base, s2: *Base) Correction {
         const col = collision.isColliding(s1.*, s2.*) orelse return .{
@@ -21,14 +24,12 @@ pub const PenetrationConstraint = struct {
 
         const slop: f32 = 0.01;
         const penetration = col.penetration - slop;
-        if (penetration <= 0) return .{
-            .a_delta = .{ 0, 0 },
-            .b_delta = .{ 0, 0 },
-        };
+        const threshold: f32 = 0.1;
+        const scale = @min(penetration / threshold, 1.0);
+        const effective = penetration * scale;
 
-        var correction = col.normal * @as(@Vector(2, f32), @splat(penetration));
+        var correction = col.normal * @as(@Vector(2, f32), @splat(effective));
 
-        // ✔ FIXED clamp (squared length)
         const maxLen = 200.0;
         const maxLen2 = maxLen * maxLen;
 
@@ -38,7 +39,13 @@ pub const PenetrationConstraint = struct {
             correction *= @as(@Vector(2, f32), @splat(maxLen / len));
         }
 
-        const percent: f32 = 0.8;
+        const jitter = 0.001;
+        correction += .{
+            (rand.float(f32) * 0.999 - 0.5) * jitter,
+            (rand.float(f32) * 0.999 - 0.5) * jitter,
+        };
+
+        const percent: f32 = 0.65;
 
         return .{
             .a_delta = correction * @as(@Vector(2, f32), @splat((w1 / wSum) * percent)),
