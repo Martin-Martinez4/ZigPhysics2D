@@ -70,9 +70,81 @@ pub const jetBlack: c.Color = .{ .r = 52, .g = 52, .b = 52, .a = 255 };
 pub const white: c.Color = .{ .r = 255, .g = 255, .b = 255, .a = 255 };
 pub const mintCream: c.Color = .{ .r = 244, .g = 248, .b = 242, .a = 255 };
 pub const powderPetal: c.Color = .{ .r = 238, .g = 222, .b = 212, .a = 255 };
-pub const parchment: c.Color = .{ .r = 248, .g = 244, .b = 242, .a = 255 };
 pub const honeydew: c.Color = .{ .r = 242, .g = 248, .b = 238, .a = 255 };
+pub const parchment: c.Color = .{ .r = 248, .g = 244, .b = 242, .a = 255 };
 
 pub const collideColor: c.Color = .{ .r = 100, .g = 255, .b = 255, .a = 255 };
 pub const myColor: c.Color = .{ .r = 100, .g = 100, .b = 255, .a = 255 };
 pub const wallColor: c.Color = parchment;
+
+pub const colors = [50]c.Color{
+    lightCoral,
+    blushRose,
+    darkAmaranth,
+    classicCrimson,
+    maroon,
+    punchRed,
+    brownRed,
+    oxidizedIron,
+    // ------ BLUES ------
+    pacificBlue,
+    blueSlate,
+    tropicalTeal,
+    coolSky,
+    deepSpaceBlue,
+
+    // ------ GREENS ------
+    seaGreen,
+    evergreen,
+    blackForest,
+    malachite,
+
+    // ------ YELLOWS ------
+    royalGold,
+    goldenOrange,
+    sunflowerGold,
+
+    // ------ PURPLES ------
+    deepLilac,
+    midnightViolet,
+    vintageLavender,
+    smokyRoseconst,
+
+    // ------ ORANGES ------
+    burntTangerine,
+    scarletFire,
+    rustySpice,
+    blazeOrange,
+
+    // ------ NEUTRALS ------
+    apricotCream,
+    beige,
+    lemonChiffron,
+    vanillaCustard,
+
+    // ------ BROWNS ------
+    sunlitClay,
+    walnut,
+    darkWalnut,
+
+    // ------ GRAYS ------
+    taupeGrey,
+    ashGrey,
+    graphite,
+    silver,
+    greyOlive,
+
+    // ------ BLACKS ------
+    inkBlack,
+    inkDarkBlue,
+    onyx,
+    black,
+    matteBlack,
+    jetBlack,
+
+    // ------ WHITES ------
+    white,
+    mintCream,
+    powderPetal,
+    honeydew,
+};

@@ -5,8 +5,12 @@ const c = @import("cRaylib").c;
 const Base = @import("shapes").Base;
 const colors = @import("colors.zig");
 const Constraint = @import("constraints").Constraint;
+const getArrayCoords = @import("utils.zig").getArrayCoords;
 
 const initData = @import("initialData.zig");
+
+const sleep_velocity_threshold: f32 = 5.0;
+const sleep_time: f32 = 0.5;
 
 pub fn applyGravity(b: *Base, dt: f32) void {
     _ = dt;
@@ -15,7 +19,9 @@ pub fn applyGravity(b: *Base, dt: f32) void {
 
 pub fn updateVelocity(b: *Base) void {
     const v = b.pos - b.prev_pos;
-    const newPrev = b.pos - v * @as(@Vector(2, f32), @splat(0.98)); // damping
+
+    // damping
+    const newPrev = b.pos - v * @as(@Vector(2, f32), @splat(0.98));
     b.prev_pos = newPrev;
 }
 
@@ -25,98 +31,198 @@ pub fn integrate(b: *Base, dt: f32) void {
     const temp = b.pos;
 
     b.pos += (b.pos - b.prev_pos) // velocity term
-        + b.acc * @as(@Vector(2, f32), @splat(dt2)); // acceleration term
+        // acceleration term
+        + b.acc * @as(@Vector(2, f32), @splat(dt2));
 
     b.prev_pos = temp;
     b.acc = .{ 0, 0 };
 }
-const gravity = @Vector(2, f32){ 0.0, 2000.0 };
+const gravity = @Vector(2, f32){ 0.0, 980.0 };
 const gravity_scale = 1;
 
 pub const World = struct {
     bodies: std.ArrayList(Base),
-    constraints: std.ArrayList(Constraint),
-    positionDeltas: std.ArrayList(@Vector(2, f32)),
+    distanceConstraints: std.ArrayList(Constraint),
+    pentrationConstraints: std.ArrayList(Constraint),
+    pinConstraints: std.ArrayList(Constraint),
+    rows: u32 = undefined,
+    columns: u32 = undefined,
+    cellWidth: f32 = undefined,
+    cellHeight: f32 = undefined,
+    grid: []std.ArrayList(u32) = undefined,
     mouseIndex: usize,
+    width: f32,
+    height: f32,
+    rng: std.Random.DefaultPrng,
 
-    pub fn init(allocator: std.mem.Allocator) !World {
-        return .{
+    pub fn init(width: f32, height: f32, allocator: std.mem.Allocator) !World {
+        var world: World = .{
+            .width = width,
+            .height = height,
             .bodies = try std.ArrayList(Base).initCapacity(allocator, 0),
-            .constraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
-            .positionDeltas = try std.ArrayList(@Vector(2, f32)).initCapacity(allocator, 0),
+            .distanceConstraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
+            .pentrationConstraints = try std.ArrayList(Constraint)
+                .initCapacity(allocator, 20000),
+            .pinConstraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
             .mouseIndex = 0,
+            .rng = std.Random.DefaultPrng.init(12345),
         };
+
+        try world.setup(allocator);
+
+        return world;
     }
 
     pub fn deinit(self: *World, allocator: std.mem.Allocator) void {
         self.bodies.deinit(allocator);
-        self.constraints.deinit(allocator);
+        self.distanceConstraints.deinit(allocator);
+        self.pentrationConstraints.deinit(allocator);
+        self.pinConstraints.deinit(allocator);
+
+        for (self.grid) |*cell| {
+            cell.deinit(allocator);
+        }
+        allocator.free(self.grid);
     }
 
-    pub fn setup(self: *World, allocator: std.mem.Allocator) !void {
-        for (initData.initialShapes) |s| {
-            switch (s.kind) {
-                .circle => |circ| {
-                    try self.bodies.append(allocator, Base.initCircle(
-                        s.pos,
-                        s.mass,
-                        s.color,
-                        circ.radius,
-                    ));
-                },
-
-                .rectangle => |r| {
-                    try self.bodies.append(allocator, Base.initRectangle(
-                        s.pos,
-                        s.mass,
-                        s.color,
-                        r.width,
-                        r.height,
-                    ));
-                },
-            }
-        }
-
-        for (self.bodies.items) |_| {
-            try self.positionDeltas.append(
-                allocator,
-                .{ 0.0, 0.0 },
-            );
-        }
-
-        // add constraints
-        const count = self.bodies.items.len - 4;
+    pub fn spawnRandomShapes(self: *World, allocator: std.mem.Allocator, count: u16) !void {
+        const rand = self.rng.random();
 
         for (0..count) |i| {
-            for (i + 1..count) |j| {
-                try self.constraints.append(allocator, .{
-                    .s1 = i,
-                    .s2 = j,
-                    .kind = .{ .penetration = .{} },
-                });
-            }
-        }
+            const is_circle = rand.boolean();
 
-        for (0..count) |i| {
-            for (count..self.bodies.items.len) |j| {
-                try self.constraints.append(allocator, .{
-                    .s1 = i,
-                    .s2 = j,
-                    .kind = .{ .penetration = .{} },
-                });
+            const pos = @Vector(2, f32){
+                rand.float(f32) * self.width + 25,
+                rand.float(f32) * self.height * 0.5 + 25,
+            };
+
+            var mass = rand.float(f32) * 20.0 + 5.0;
+
+            const id: u32 = @intCast(i);
+
+            if (i == 0) {
+                mass = std.math.inf(f32);
+            }
+
+            if (is_circle) {
+                try self.bodies.append(allocator, Base.initCircle(
+                    id,
+                    pos,
+                    mass,
+                    colors.colors[rand.intRangeLessThan(u32, 0, 6)],
+                    rand.float(f32) * 15.0 + 5.0,
+                ));
+            } else {
+                try self.bodies.append(allocator, Base.initRectangle(
+                    id,
+                    pos,
+                    mass,
+                    colors.colors[rand.intRangeLessThan(u32, 7, 14)],
+                    rand.float(f32) * 30.0 + 10.0,
+                    rand.float(f32) * 30.0 + 10.0,
+                ));
             }
         }
     }
 
-    pub fn update(self: *World, dt: f32) void {
-        const substeps = 4;
+    pub fn setup(self: *World, allocator: std.mem.Allocator) !void {
+        try self.spawnRandomShapes(allocator, 350);
+
+        var id: u32 = @intCast(self.bodies.items.len);
+
+        try self.bodies.append(allocator, Base.initRectangle(
+            id,
+            .{ 0, -180 },
+            std.math.inf(f32),
+            colors.wallColor,
+            1280.0,
+            200.0,
+        ));
+
+        id = @intCast(self.bodies.items.len);
+        try self.bodies.append(allocator, Base.initRectangle(
+            id,
+            .{ 1260, 0 },
+            std.math.inf(f32),
+            colors.wallColor,
+            200.0,
+            720.0,
+        ));
+
+        id = @intCast(self.bodies.items.len);
+        try self.bodies.append(allocator, Base.initRectangle(
+            id,
+            .{ 0, 700 },
+            std.math.inf(f32),
+            colors.wallColor,
+            1280.0,
+            200.0,
+        ));
+
+        id = @intCast(self.bodies.items.len);
+        try self.bodies.append(allocator, Base.initRectangle(
+            id,
+            .{ -180, 0 },
+            std.math.inf(f32),
+            colors.wallColor,
+            200.0,
+            720.0,
+        ));
+
+        try self.pinConstraints.append(allocator, .{
+            .s1 = 4,
+            .s2 = 4,
+            .kind = .{ .pin = .{ .position = .{ 100, 100 }, .stiffness = .{ 0.05, 0.05 } } },
+        });
+
+        // grid here
+
+        const cellSize: f32 = 20.0;
+
+        self.columns = @intFromFloat(@ceil(self.width / cellSize));
+        self.rows = @intFromFloat(@ceil(self.height / cellSize));
+
+        self.cellWidth = cellSize;
+        self.cellHeight = cellSize;
+
+        self.grid = try allocator.alloc(std.ArrayList(u32), self.columns * self.rows);
+
+        for (self.grid) |*cell| {
+            cell.* = try std.ArrayList(u32).initCapacity(allocator, 0);
+        }
+    }
+
+    pub fn update(self: *World, allocator: std.mem.Allocator, dt: f32) !void {
+        const substeps = 2;
         const sub_dt = dt / @as(f32, substeps);
+        const solver_iters = 4;
 
+        // var seen = std.AutoArrayHashMap(u64, void).init(allocator);
+        // defer seen.deinit();
         for (0..substeps) |_| {
+            self.pentrationConstraints.clearRetainingCapacity();
+            // 3.5 put fill in collision grid
+            for (self.bodies.items) |*b| {
+                try addShapeToGrid(self, allocator, b.*);
+            }
+            for (self.grid) |cell| {
+                for (cell.items, 0..) |a, i| {
+                    for (cell.items[i + 1 ..]) |b| {
+                        // const min_id: u32 = @min(a, b);
 
-            // 1. clear accumulators
-            for (self.positionDeltas.items) |*d| {
-                d.* = .{ 0, 0 };
+                        if (a < b) {
+                            try self.pentrationConstraints.append(allocator, .{
+                                .s1 = a,
+                                .s2 = b,
+                                .kind = .{ .penetration = .{} },
+                            });
+                        }
+                    }
+                }
+            }
+            // seen.clearRetainingCapacity();
+            for (self.grid) |*cell| {
+                cell.clearRetainingCapacity();
             }
 
             // 2. gravity / forces
@@ -131,14 +237,18 @@ pub const World = struct {
                 integrate(b, sub_dt);
             }
 
-            // 4. solve constraints (Jacobi)
-            for (self.constraints.items) |*cst| {
-                cst.resolve(self.bodies.items, self.positionDeltas.items);
-            }
+            for (0..solver_iters) |_| {
+                for (self.pentrationConstraints.items) |*cst| {
+                    cst.resolve(self.bodies.items);
+                }
 
-            // 5. apply corrections
-            for (self.bodies.items, 0..) |*b, i| {
-                b.pos += self.positionDeltas.items[i];
+                for (self.distanceConstraints.items) |*cst| {
+                    cst.resolve(self.bodies.items);
+                }
+
+                for (self.pinConstraints.items) |*cst| {
+                    cst.resolve(self.bodies.items);
+                }
             }
 
             // 6. velocity reconstruction
@@ -146,6 +256,50 @@ pub const World = struct {
                 if (std.math.isInf(b.mass)) continue;
                 updateVelocity(b);
             }
+        }
+    }
+
+    fn addRectToGrid(
+        self: *World,
+        allocator: std.mem.Allocator,
+        topLeft: @Vector(2, f32),
+        width: f32,
+        height: f32,
+        id: u32,
+    ) !void {
+        const invCellW = 1.0 / self.cellWidth;
+        const invCellH = 1.0 / self.cellHeight;
+
+        const minX: i32 = @intFromFloat(@floor(topLeft[0] * invCellW));
+        const minY: i32 = @intFromFloat(@floor(topLeft[1] * invCellH));
+
+        const maxX: i32 = @intFromFloat(@floor((topLeft[0] + width) * invCellW));
+        const maxY: i32 = @intFromFloat(@floor((topLeft[1] + height) * invCellH));
+
+        const maxCols: i32 = @intCast(self.columns - 1);
+        const maxRows: i32 = @intCast(self.rows - 1);
+
+        const clampedMinX = @max(0, @min(minX, maxCols));
+        const clampedMinY = @max(0, @min(minY, maxRows));
+        const clampedMaxX = @max(0, @min(maxX, maxCols));
+        const clampedMaxY = @max(0, @min(maxY, maxRows));
+
+        for (@as(usize, clampedMinX)..@as(usize, clampedMaxX) + 1) |x| {
+            for (@as(usize, clampedMinY)..@as(usize, clampedMaxY) + 1) |y| {
+                const idx = getArrayCoords(y, x, self.columns);
+                try self.grid[idx].append(allocator, id);
+            }
+        }
+    }
+
+    fn addShapeToGrid(self: *World, allocator: std.mem.Allocator, b: Base) !void {
+        switch (b.kind) {
+            .circle => |circ| {
+                try addRectToGrid(self, allocator, b.pos - @as(@Vector(2, f32), @splat(circ.radius)), circ.radius * 2, circ.radius * 2, b.objectID);
+            },
+            .rectangle => |r| {
+                try addRectToGrid(self, allocator, b.pos, r.width, r.height, b.objectID);
+            },
         }
     }
 

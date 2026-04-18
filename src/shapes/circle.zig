@@ -7,7 +7,7 @@ pub const Circle = struct {
         return .{ .radius = radius };
     }
 
-    pub fn draw(self: Circle, x: u32, y: u32, color: c.Color) void {
-        c.DrawCircle(x, y, self.radius, color);
+    pub fn draw(self: Circle, x: f32, y: f32, color: c.Color) void {
+        c.DrawCircle(@intFromFloat(x), @intFromFloat(y), self.radius, color);
     }
 };

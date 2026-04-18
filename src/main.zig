@@ -20,17 +20,12 @@ pub fn main() !void {
 
     const allocator = gpa.allocator();
 
-    var world = World.init(allocator) catch |err| {
+    var world = World.init(windowWidth, windowHeight, allocator) catch |err| {
         std.debug.print("World init failed: {}\n", .{err});
         return;
     };
 
     defer world.deinit(allocator);
-
-    world.setup(allocator) catch |err| {
-        std.debug.print("World setup failed: {}\n", .{err});
-        return;
-    };
 
     const fixed_dt: f32 = 1.0 / 60.0;
     var accumulator: f32 = 0;
@@ -38,6 +33,7 @@ pub fn main() !void {
     var play: bool = false;
 
     c.InitWindow(windowWidth, windowHeight, "Raylib Window");
+
     while (!c.WindowShouldClose()) {
         if (c.IsKeyPressed(c.KEY_P)) {
             play = true;
@@ -51,7 +47,7 @@ pub fn main() !void {
             accumulator += frame_dt;
 
             while (accumulator >= fixed_dt) {
-                world.update(fixed_dt);
+                try world.update(allocator, fixed_dt);
                 world.updateMouse(mouseVec);
                 accumulator -= fixed_dt;
             }
@@ -63,6 +59,6 @@ pub fn main() !void {
         world.draw();
         world.drawMouse();
 
-        c.ClearBackground(c.SKYBLUE);
+        c.ClearBackground(c.BLACK);
     }
 }

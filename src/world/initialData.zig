@@ -47,12 +47,639 @@ pub const WorldData = struct {
     constraints: []ConstraintData,
 };
 
-pub const initialShapes = [11]ShapeData{
+pub const initialShapes = [110]ShapeData{
     .{
         .pos = .{ 600, 100 },
         .mass = std.math.inf(f32),
         .color = colors.rustySpice,
         .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
+    },
+    .{
+        .pos = .{ 200, 200 },
+        .mass = 10.0,
+        .color = colors.oxidizedIron,
+        .kind = .{ .circle = .{ .radius = 15.0 } },
+    },
+
+    .{
+        .pos = .{ 220, 220 },
+        .mass = 20.0,
+        .color = colors.royalGold,
+        .kind = .{ .rectangle = .{ .width = 25.0, .height = 50.0 } },
+    },
+    .{
+        .pos = .{ 400, 500 },
+        .mass = 10.0,
+        .color = colors.seaGreen,
+        .kind = .{ .circle = .{ .radius = 20.0 } },
     },
     .{
         .pos = .{ 200, 200 },
