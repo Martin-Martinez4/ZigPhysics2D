@@ -37,7 +37,7 @@ pub fn integrate(b: *Base, dt: f32) void {
     b.prev_pos = temp;
     b.acc = .{ 0, 0 };
 }
-const gravity = @Vector(2, f32){ 0.0, 980.0 };
+const gravity = @Vector(2, f32){ 0.0, 250.0 };
 const gravity_scale = 1;
 
 pub const World = struct {
@@ -98,7 +98,7 @@ pub const World = struct {
 
             var mass = rand.float(f32) * 20.0 + 5.0;
 
-            const id: u32 = @intCast(i);
+            const id: u32 = @intCast(self.bodies.items.len);
 
             if (i == 0) {
                 mass = std.math.inf(f32);
@@ -125,8 +125,129 @@ pub const World = struct {
         }
     }
 
+    pub fn createClothGrid(
+        self: *World,
+        allocator: std.mem.Allocator,
+        rows: u32,
+        columns: u32,
+        startX: f32,
+        startY: f32,
+    ) !void {
+        const pointSize: f32 = 2.0;
+        const cellSize: f32 = 12.0;
+        const slack = 3.0;
+
+        const diagonalRestingLength = cellSize * @sqrt(2.0);
+
+        // 1. Create nodes
+        for (0..rows) |r| {
+            for (0..columns) |col| {
+                const x = @as(f32, @floatFromInt(col)) * cellSize + startX;
+                const y = @as(f32, @floatFromInt(r)) * cellSize + startY;
+
+                const id: u32 = @intCast(self.bodies.items.len);
+
+                try self.bodies.append(allocator, .{
+                    .objectID = id,
+                    .pos = .{ x, y },
+                    .prev_pos = .{ x, y },
+                    .color = colors.ashGrey,
+                    .kind = .{
+                        .rectangle = .{ .width = pointSize, .height = pointSize },
+                    },
+                });
+            }
+        }
+
+        // 2. Structural constraints (right + down only)
+        for (0..rows) |r| {
+            for (0..columns) |col| {
+                const i = getArrayCoords(r, col, columns);
+
+                // right neighbor
+                if (col + 1 < columns) {
+                    try self.distanceConstraints.append(allocator, .{
+                        .s1 = @intCast(i),
+                        .s2 = @intCast(getArrayCoords(r, col + 1, columns)),
+                        .kind = .{
+                            .distance = .{
+                                .slack = pointSize / 2.0,
+                                .restingLength = cellSize,
+                            },
+                        },
+                    });
+                }
+
+                // down neighbor
+                if (r + 1 < rows) {
+                    try self.distanceConstraints.append(allocator, .{
+                        .s1 = @intCast(i),
+                        .s2 = @intCast(getArrayCoords(r + 1, col, columns)),
+                        .kind = .{
+                            .distance = .{
+                                .slack = slack,
+                                .restingLength = cellSize,
+                            },
+                        },
+                    });
+                }
+
+                // shear (diagonal)
+                if (r + 1 < rows and col + 1 < columns) {
+                    try self.distanceConstraints.append(allocator, .{
+                        .s1 = @intCast(i),
+                        .s2 = @intCast(getArrayCoords(r + 1, col + 1, columns)),
+                        .kind = .{
+                            .distance = .{
+                                .slack = slack,
+                                .restingLength = diagonalRestingLength,
+                            },
+                        },
+                    });
+                }
+
+                if (r + 1 < rows and col > 0) {
+                    try self.distanceConstraints.append(allocator, .{
+                        .s1 = @intCast(i),
+                        .s2 = @intCast(getArrayCoords(r + 1, col - 1, columns)),
+                        .kind = .{
+                            .distance = .{
+                                .slack = slack,
+                                .restingLength = diagonalRestingLength,
+                            },
+                        },
+                    });
+                }
+            }
+        }
+
+        // 3. Pin top row
+        for (0..columns) |col| {
+            const i = getArrayCoords(0, col, columns);
+
+            try self.pinConstraints.append(allocator, .{
+                .s1 = @intCast(i),
+                .s2 = @intCast(i),
+                .kind = .{
+                    .pin = .{
+                        .position = self.bodies.items[i].pos,
+                        .stiffness = .{ 1.0, 1.0 },
+                    },
+                },
+            });
+        }
+    }
+
     pub fn setup(self: *World, allocator: std.mem.Allocator) !void {
-        try self.spawnRandomShapes(allocator, 10);
+        try createClothGrid(
+            self,
+            allocator,
+            20,
+            30,
+            (self.width / 2) - (30 * 12 / 2),
+            40,
+        );
+        // try self.spawnRandomShapes(allocator, 20);
 
         var id: u32 = @intCast(self.bodies.items.len);
 
@@ -169,22 +290,17 @@ pub const World = struct {
             720.0,
         ));
 
-        try self.pinConstraints.append(allocator, .{
-            .s1 = 4,
-            .s2 = 4,
-            .kind = .{ .pin = .{ .position = .{ 100, 100 }, .stiffness = .{ 0.05, 0.05 } } },
-        });
-
-        try self.distanceConstraints.append(allocator, .{
-            .s1 = 4,
-            .s2 = 5,
-            .kind = .{
-                .distance = .{
-                    .slack = 1.0,
-                    .restingLength = 28.0,
-                },
-            },
-        });
+        // mouse pointer
+        id = @intCast(self.bodies.items.len);
+        try self.bodies.append(allocator, Base.initRectangle(
+            id,
+            .{ 0, -180 },
+            std.math.inf(f32),
+            colors.wallColor,
+            36.0,
+            36.0,
+        ));
+        self.mouseIndex = id;
 
         // grid here
 
@@ -200,6 +316,20 @@ pub const World = struct {
 
         for (self.grid) |*cell| {
             cell.* = try std.ArrayList(u32).initCapacity(allocator, 0);
+        }
+
+        for (0..6) |_| {
+            for (self.pentrationConstraints.items) |*cst| {
+                cst.resolve(self.bodies.items);
+            }
+
+            for (self.distanceConstraints.items) |*cst| {
+                cst.resolve(self.bodies.items);
+            }
+
+            for (self.pinConstraints.items) |*cst| {
+                cst.resolve(self.bodies.items);
+            }
         }
     }
 
@@ -249,11 +379,10 @@ pub const World = struct {
             }
 
             for (0..solver_iters) |_| {
-                for (self.pentrationConstraints.items) |*cst| {
+                for (self.distanceConstraints.items) |*cst| {
                     cst.resolve(self.bodies.items);
                 }
-
-                for (self.distanceConstraints.items) |*cst| {
+                for (self.pentrationConstraints.items) |*cst| {
                     cst.resolve(self.bodies.items);
                 }
 
