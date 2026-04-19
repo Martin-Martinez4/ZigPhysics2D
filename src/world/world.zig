@@ -109,7 +109,7 @@ pub const World = struct {
                     id,
                     pos,
                     mass,
-                    colors.colors[rand.intRangeLessThan(u32, 0, 6)],
+                    colors.colors[rand.intRangeLessThan(u32, 0, 9)],
                     rand.float(f32) * 15.0 + 5.0,
                 ));
             } else {
@@ -117,7 +117,7 @@ pub const World = struct {
                     id,
                     pos,
                     mass,
-                    colors.colors[rand.intRangeLessThan(u32, 7, 14)],
+                    colors.colors[rand.intRangeLessThan(u32, 33, 40)],
                     rand.float(f32) * 30.0 + 10.0,
                     rand.float(f32) * 30.0 + 10.0,
                 ));
@@ -126,7 +126,7 @@ pub const World = struct {
     }
 
     pub fn setup(self: *World, allocator: std.mem.Allocator) !void {
-        try self.spawnRandomShapes(allocator, 350);
+        try self.spawnRandomShapes(allocator, 10);
 
         var id: u32 = @intCast(self.bodies.items.len);
 
@@ -173,6 +173,17 @@ pub const World = struct {
             .s1 = 4,
             .s2 = 4,
             .kind = .{ .pin = .{ .position = .{ 100, 100 }, .stiffness = .{ 0.05, 0.05 } } },
+        });
+
+        try self.distanceConstraints.append(allocator, .{
+            .s1 = 4,
+            .s2 = 5,
+            .kind = .{
+                .distance = .{
+                    .slack = 1.0,
+                    .restingLength = 28.0,
+                },
+            },
         });
 
         // grid here

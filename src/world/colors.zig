@@ -78,73 +78,79 @@ pub const myColor: c.Color = .{ .r = 100, .g = 100, .b = 255, .a = 255 };
 pub const wallColor: c.Color = parchment;
 
 pub const colors = [50]c.Color{
-    lightCoral,
-    blushRose,
-    darkAmaranth,
-    classicCrimson,
-    maroon,
-    punchRed,
-    brownRed,
-    oxidizedIron,
-    // ------ BLUES ------
-    pacificBlue,
-    blueSlate,
-    tropicalTeal,
-    coolSky,
-    deepSpaceBlue,
+    // ------ HOT REDS ------        // 0..6
+    punchRed, // 0
+    scarletFire, // 1
+    classicCrimson, // 2
+    darkAmaranth, // 3
+    maroon, // 4
+    brownRed, // 5
+    oxidizedIron, // 6
 
-    // ------ GREENS ------
-    seaGreen,
-    evergreen,
-    blackForest,
-    malachite,
+    // ------ WARM RED-PINKS ------  // 7..9
+    blushRose, // 7
+    lightCoral, // 8
+    smokyRoseconst, // 9
 
-    // ------ YELLOWS ------
-    royalGold,
-    goldenOrange,
-    sunflowerGold,
+    // ------ ORANGES ------         // 10..13
+    blazeOrange, // 10
+    burntTangerine, // 11
+    goldenOrange, // 12
+    rustySpice, // 13
 
-    // ------ PURPLES ------
-    deepLilac,
-    midnightViolet,
-    vintageLavender,
-    smokyRoseconst,
+    // ------ YELLOWS ------         // 14..15
+    sunflowerGold, // 14
+    royalGold, // 15
 
-    // ------ ORANGES ------
-    burntTangerine,
-    scarletFire,
-    rustySpice,
-    blazeOrange,
+    // ------ WARM NEUTRALS ------   // 16..19
+    vanillaCustard, // 16
+    lemonChiffron, // 17
+    apricotCream, // 18
+    beige, // 19
 
-    // ------ NEUTRALS ------
-    apricotCream,
-    beige,
-    lemonChiffron,
-    vanillaCustard,
+    // ------ BROWNS ------          // 20..22
+    sunlitClay, // 20
+    walnut, // 21
+    darkWalnut, // 22
 
-    // ------ BROWNS ------
-    sunlitClay,
-    walnut,
-    darkWalnut,
+    // ------ GREENS ------          // 23..26
+    malachite, // 23
+    seaGreen, // 24
+    evergreen, // 25
+    blackForest, // 26
 
-    // ------ GRAYS ------
-    taupeGrey,
-    ashGrey,
-    graphite,
-    silver,
-    greyOlive,
+    // ------ TEAL ------            // 27..27
+    tropicalTeal, // 27
 
-    // ------ BLACKS ------
-    inkBlack,
-    inkDarkBlue,
-    onyx,
-    black,
-    matteBlack,
-    jetBlack,
+    // ------ BLUES ------           // 28..32
+    coolSky, // 28
+    pacificBlue, // 29
+    blueSlate, // 30
+    deepSpaceBlue, // 31
+    inkDarkBlue, // 32
 
-    // ------ WHITES ------
-    white,
-    mintCream,
-    powderPetal,
-    honeydew,
+    // ------ PURPLES ------         // 33..35
+    deepLilac, // 33
+    vintageLavender, // 34
+    midnightViolet, // 35
+
+    // ------ COOL GRAYS ------      // 36..40
+    taupeGrey, // 36
+    greyOlive, // 37
+    ashGrey, // 38
+    silver, // 39
+    graphite, // 40
+
+    // ------ BLACKS ------          // 41..45
+    inkBlack, // 41
+    onyx, // 42
+    black, // 43
+    matteBlack, // 44
+    jetBlack, // 45
+
+    // ------ WHITES ------          // 46..49
+    powderPetal, // 46
+    honeydew, // 47
+    mintCream, // 48
+    white, // 49
 };

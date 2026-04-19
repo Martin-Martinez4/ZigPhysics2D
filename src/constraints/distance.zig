@@ -36,7 +36,7 @@ pub const DistanceConstraint = struct {
 
         return .{
             .a_delta = correction * @as(@Vector(2, f32), @splat(w1 / wSum)),
-            .b_delta = correction * @as(@Vector(2, f32), @splat(w2 / wSum)),
+            .b_delta = -correction * @as(@Vector(2, f32), @splat(w2 / wSum)),
         };
     }
 };
