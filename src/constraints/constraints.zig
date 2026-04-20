@@ -2,6 +2,8 @@ const Base = @import("shapes").Base;
 const PenetrationConstraint = @import("penetration.zig").PenetrationConstraint;
 const DistanceConstraint = @import("distance.zig").DistanceConstraint;
 const PinConstraint = @import("pin.zig").PinConstraint;
+const AngleConstraint = @import("angle.zig").AngleConstraint;
+
 const Correction = @import("correction.zig").Correction;
 
 pub const Constraint = struct {
@@ -10,7 +12,12 @@ pub const Constraint = struct {
 
     kind: Kind,
 
-    pub const Kind = union(enum) { penetration: PenetrationConstraint, distance: DistanceConstraint, pin: PinConstraint };
+    pub const Kind = union(enum) {
+        penetration: PenetrationConstraint,
+        distance: DistanceConstraint,
+        pin: PinConstraint,
+        angle: AngleConstraint,
+    };
 
     pub fn resolve(
         self: Constraint,
@@ -32,6 +39,11 @@ pub const Constraint = struct {
             .pin => |pin| {
                 const delta = pin.resolve(&bodies[self.s1]);
 
+                bodies[self.s1].pos += delta.a_delta;
+                bodies[self.s2].pos += delta.b_delta;
+            },
+            .angle => |a| {
+                const delta = a.resolve(&bodies[self.s1], &bodies[self.s2]);
                 bodies[self.s1].pos += delta.a_delta;
                 bodies[self.s2].pos += delta.b_delta;
             },

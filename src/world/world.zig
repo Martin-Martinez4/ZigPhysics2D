@@ -37,14 +37,17 @@ pub fn integrate(b: *Base, dt: f32) void {
     b.prev_pos = temp;
     b.acc = .{ 0, 0 };
 }
-const gravity = @Vector(2, f32){ 0.0, 250.0 };
+const gravity = @Vector(2, f32){ 0.0, 0.0 };
 const gravity_scale = 1;
 
 pub const World = struct {
     bodies: std.ArrayList(Base),
+
     distanceConstraints: std.ArrayList(Constraint),
     pentrationConstraints: std.ArrayList(Constraint),
     pinConstraints: std.ArrayList(Constraint),
+    angleConstraints: std.ArrayList(Constraint),
+
     rows: u32 = undefined,
     columns: u32 = undefined,
     cellWidth: f32 = undefined,
@@ -60,10 +63,13 @@ pub const World = struct {
             .width = width,
             .height = height,
             .bodies = try std.ArrayList(Base).initCapacity(allocator, 0),
+
             .distanceConstraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
             .pentrationConstraints = try std.ArrayList(Constraint)
                 .initCapacity(allocator, 20000),
             .pinConstraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
+            .angleConstraints = try std.ArrayList(Constraint).initCapacity(allocator, 0),
+
             .mouseIndex = 0,
             .rng = std.Random.DefaultPrng.init(12345),
         };
@@ -78,6 +84,7 @@ pub const World = struct {
         self.distanceConstraints.deinit(allocator);
         self.pentrationConstraints.deinit(allocator);
         self.pinConstraints.deinit(allocator);
+        self.angleConstraints.deinit(allocator);
 
         for (self.grid) |*cell| {
             cell.deinit(allocator);
@@ -88,7 +95,7 @@ pub const World = struct {
     pub fn spawnRandomShapes(self: *World, allocator: std.mem.Allocator, count: u16) !void {
         const rand = self.rng.random();
 
-        for (0..count) |i| {
+        for (0..count) |_| {
             const is_circle = rand.boolean();
 
             const pos = @Vector(2, f32){
@@ -96,13 +103,9 @@ pub const World = struct {
                 rand.float(f32) * self.height * 0.5 + 25,
             };
 
-            var mass = rand.float(f32) * 20.0 + 5.0;
+            const mass = rand.float(f32) * 20.0 + 5.0;
 
             const id: u32 = @intCast(self.bodies.items.len);
-
-            if (i == 0) {
-                mass = std.math.inf(f32);
-            }
 
             if (is_circle) {
                 try self.bodies.append(allocator, Base.initCircle(
@@ -110,7 +113,7 @@ pub const World = struct {
                     pos,
                     mass,
                     colors.colors[rand.intRangeLessThan(u32, 0, 9)],
-                    rand.float(f32) * 15.0 + 5.0,
+                    rand.float(f32) * 25.0 + 10,
                 ));
             } else {
                 try self.bodies.append(allocator, Base.initRectangle(
@@ -238,16 +241,78 @@ pub const World = struct {
         }
     }
 
+    pub fn createChain(self: *World, allocator: std.mem.Allocator, numberOfSegements: u32, distanceBetween: f32, slack: f32) !void {
+        const rand = self.rng.random();
+
+        var id: u32 = @intCast(self.bodies.items.len);
+        const firstIndex = id;
+
+        for (0..numberOfSegements) |i| {
+            if (i != 0) {
+                id = @intCast(self.bodies.items.len);
+            }
+
+            const iFloat: f32 = @floatFromInt(i);
+
+            try self.bodies.append(
+                allocator,
+                Base.initRectangle(
+                    id,
+                    .{
+                        100 + iFloat * distanceBetween,
+                        100 + iFloat * distanceBetween,
+                    },
+                    10,
+                    colors.colors[rand.intRangeLessThan(u32, 33, 40)],
+                    5.0,
+                    5.0,
+                ),
+            );
+        }
+
+        if (id > 0) {
+            for (firstIndex..id) |i| {
+                try self.distanceConstraints.append(allocator, .{
+                    .s1 = @intCast(i),
+                    .s2 = i + 1,
+                    .kind = .{
+                        .distance = .{
+                            .slack = slack,
+                            .restingLength = distanceBetween,
+                        },
+                    },
+                });
+
+                try self.angleConstraints.append(allocator, .{
+                    .s1 = @intCast(i),
+                    .s2 = i + 1,
+                    .kind = .{
+                        .angle = .{
+                            .leeway = 0,
+                            .limit = 5,
+                        },
+                    },
+                });
+            }
+        }
+
+        self.bodies.items[firstIndex].mass = std.math.inf(f32);
+
+        self.mouseIndex = firstIndex;
+    }
+
     pub fn setup(self: *World, allocator: std.mem.Allocator) !void {
-        try createClothGrid(
-            self,
-            allocator,
-            20,
-            30,
-            (self.width / 2) - (30 * 12 / 2),
-            40,
-        );
-        // try self.spawnRandomShapes(allocator, 20);
+        // try createClothGrid(
+        //     self,
+        //     allocator,
+        //     30,
+        //     30,
+        //     (self.width / 2) - (30 * 12 / 2),
+        //     40,
+        // );
+        try self.createChain(allocator, 30, 15.0, 1.0);
+
+        // try self.spawnRandomShapes(allocator, 5);
 
         var id: u32 = @intCast(self.bodies.items.len);
 
@@ -291,16 +356,58 @@ pub const World = struct {
         ));
 
         // mouse pointer
-        id = @intCast(self.bodies.items.len);
-        try self.bodies.append(allocator, Base.initRectangle(
-            id,
-            .{ 0, -180 },
-            std.math.inf(f32),
-            colors.wallColor,
-            36.0,
-            36.0,
-        ));
-        self.mouseIndex = id;
+        // id = @intCast(self.bodies.items.len);
+        // try self.bodies.append(allocator, Base.initRectangle(
+        //     id,
+        //     .{ 0, -180 },
+        //     std.math.inf(f32),
+        //     colors.wallColor,
+        //     36.0,
+        //     36.0,
+        // ));
+        // self.mouseIndex = id;
+
+        // id = @intCast(self.bodies.items.len);
+        // try self.bodies.append(allocator, Base.initRectangle(
+        //     id,
+        //     .{ 0, -180 },
+        //     40.0,
+        //     colors.wallColor,
+        //     36.0,
+        //     36.0,
+        // ));
+
+        // id = @intCast(self.bodies.items.len);
+        // try self.bodies.append(allocator, Base.initRectangle(
+        //     id,
+        //     .{ 0, 100 },
+        //     30.0,
+        //     colors.wallColor,
+        //     36.0,
+        //     36.0,
+        // ));
+
+        // try self.distanceConstraints.append(allocator, .{
+        //     .s1 = @intCast(id),
+        //     .s2 = @intCast(id - 1),
+        //     .kind = .{
+        //         .distance = .{
+        //             .slack = 1.0,
+        //             .restingLength = 75.0,
+        //         },
+        //     },
+        // });
+
+        // try self.angleConstraints.append(allocator, .{
+        //     .s1 = @intCast(id),
+        //     .s2 = @intCast(id - 1),
+        //     .kind = .{
+        //         .angle = .{
+        //             .leeway = 0,
+        //             .limit = 30,
+        //         },
+        //     },
+        // });
 
         // grid here
 
@@ -324,6 +431,10 @@ pub const World = struct {
             }
 
             for (self.distanceConstraints.items) |*cst| {
+                cst.resolve(self.bodies.items);
+            }
+
+            for (self.angleConstraints.items) |*cst| {
                 cst.resolve(self.bodies.items);
             }
 
@@ -383,6 +494,9 @@ pub const World = struct {
                     cst.resolve(self.bodies.items);
                 }
                 for (self.pentrationConstraints.items) |*cst| {
+                    cst.resolve(self.bodies.items);
+                }
+                for (self.angleConstraints.items) |*cst| {
                     cst.resolve(self.bodies.items);
                 }
 
@@ -449,6 +563,8 @@ pub const World = struct {
         const new_prev = m.pos;
         m.pos = mouse;
         m.prev_pos = new_prev;
+
+        return;
     }
     pub fn draw(self: *World) void {
         for (self.bodies.items) |s| {

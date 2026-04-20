@@ -44,10 +44,11 @@ pub const PenetrationConstraint = struct {
         correction = @min(correction, maxCorrection);
 
         const percent: f32 = 0.1;
+        const invMass = 1 / wSum;
 
         return .{
-            .a_delta = correction * @as(@Vector(2, f32), @splat((w1 / wSum) * percent)),
-            .b_delta = correction * @as(@Vector(2, f32), @splat(-(w2 / wSum) * percent)),
+            .a_delta = correction * @as(@Vector(2, f32), @splat((w1 * invMass) * percent)),
+            .b_delta = correction * @as(@Vector(2, f32), @splat(-(w2 * invMass) * percent)),
         };
     }
 };
